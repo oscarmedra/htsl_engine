@@ -32,6 +32,11 @@ jobs:
 
       - run: npm ci
 
+      # Garde-fou : on ne publie jamais une version dont le typage ou les tests cassent.
+      - run: npm run typecheck
+      - run: npm run build -w @noah-medra/htsl-core
+      - run: npm test
+
       # @noah-medra/htsl-core construit dist + dist-min via prepublishOnly ; --access
       # public est requis pour un package scopé public (aussi fixé dans publishConfig).
       - run: npm publish -w @noah-medra/htsl-core --access public

@@ -1,6 +1,6 @@
 {
   "name": "@noah-medra/htsl-codemirror",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Extensions CodeMirror 6 pour HTSL : coloration, autocomplétion, linter.",
   "type": "module",
   "main": "./dist/index.js",
@@ -50,7 +50,7 @@
     "@codemirror/state": "^6",
     "@codemirror/view": "^6",
     "@lezer/highlight": "^1",
-    "@noah-medra/htsl-core": "^0.1.0"
+    "@noah-medra/htsl-core": "^0.2.0"
   },
   "devDependencies": {
     "@codemirror/autocomplete": "^6.18.0",
@@ -59,7 +59,7 @@
     "@codemirror/state": "^6.4.0",
     "@codemirror/view": "^6.30.0",
     "@lezer/highlight": "^1.2.0",
-    "@noah-medra/htsl-core": "^0.1.0",
+    "@noah-medra/htsl-core": "^0.2.0",
     "tsup": "^8.0.0",
     "typescript": "^5.4.0",
     "vitest": "^1.4.0"
