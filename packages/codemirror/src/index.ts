@@ -9,5 +9,5 @@ export type { HtslToken } from "./language.js";
 export { htslCompletion } from "./completion.js";
 export type { CompletionRegistry } from "./completion.js";
 
-export { htslLinter, htslDiagnostics } from "./linter.js";
-export type { ParseFn, HtslDiagnostic } from "./linter.js";
+export { htslLinter, htslDiagnostics, diagnosticEnd, quickFix } from "./linter.js";
+export type { ParseFn, HtslDiagnostic, DiagnoseFn, HtslLinterOptions } from "./linter.js";

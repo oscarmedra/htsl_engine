@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { parse } from "@noah-medra/htsl-core";
-import { htslDiagnostics } from "../src/linter.js";
+import { parse, diagnose } from "@noah-medra/htsl-core";
+import { htslDiagnostics, diagnosticEnd, quickFix } from "../src/linter.js";
 
 describe("htslDiagnostics", () => {
   it("reports an unclosed tag with line/column", () => {
@@ -27,5 +27,28 @@ describe("htslDiagnostics", () => {
   it("never throws (tolerant) and reports something on malformed input", () => {
     expect(() => htslDiagnostics("{a[x=]:{@", parse)).not.toThrow();
     expect(htslDiagnostics("{a[x=]", parse).length).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe("linter helpers — richer diagnostics from the engine's diagnose()", () => {
+  it("underlines the whole object opener, one character otherwise", () => {
+    const text = "{p:x} {@table:y}";
+    expect(diagnosticEnd(text, 6)).toBe(6 + "{@table".length);
+    expect(diagnosticEnd(text, 0)).toBe(1);
+    expect(diagnosticEnd("ab", 1)).toBe(2); // never past the end
+  });
+
+  it("offers a one-click fix when the suggestion is an object", () => {
+    const text = "{@document:{@page:a}}";
+    const [d] = diagnose(text);
+    const from = text.indexOf("{@page");
+    expect(quickFix(text, from, d?.suggestion)).toBe("{@document.page");
+  });
+
+  it("offers no automatic fix for a prose hint", () => {
+    const text = "{@table:x}";
+    const [d] = diagnose(text);
+    expect(d?.suggestion).toContain("{table}");
+    expect(quickFix(text, 0, d?.suggestion)).toBeNull();
   });
 });

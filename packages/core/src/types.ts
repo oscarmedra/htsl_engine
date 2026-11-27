@@ -179,7 +179,11 @@ export interface ParseOptions {
 export interface KatexLike {
   renderToString(
     tex: string,
-    options?: { displayMode?: boolean; throwOnError?: boolean },
+    options?: {
+      displayMode?: boolean;
+      throwOnError?: boolean;
+      strict?: boolean | "ignore" | "warn" | "error";
+    },
   ): string;
 }
 

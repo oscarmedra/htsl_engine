@@ -18,6 +18,9 @@ const KATEX_CDN = "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"
 async function loadKatex(): Promise<KatexLike | null> {
   try {
     const mod = (await import("katex")) as { default?: KatexLike } & KatexLike;
+    // Chemistry ({@ce}) needs KaTeX's mhchem extension; it registers \ce on import.
+    const mhchem = "katex/contrib/mhchem"; // non-literal: optional, untyped, never bundled
+    await import(mhchem).catch(() => undefined);
     return (mod.default ?? mod) as KatexLike;
   } catch {
     return null;

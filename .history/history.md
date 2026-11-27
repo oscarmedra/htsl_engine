@@ -1136,3 +1136,15 @@ supprimé (fix ​ ) ; {@table} inexistant (c'est {table}) ; {@mtr}≠{@ref} ; n
 globale → renvoi par label. Découverte de test (diaporama Koopman) : {@plot}/scène Plotly
 DANS un {@slider} fait boucler le runtime auto (page figée) ; plot seul ou slider seul OK
 → documenté (slides.md) et détecté par verify.mjs. .docs/32 maj.
+
+## Fiabilisation : CI, versions 0.2.0, diagnostics dans l'éditeur
+
+Revue du projet → 4 chantiers. (1) CI : job verify (typecheck + build core + tests)
+requis avant le déploiement Pages et avant npm publish ; script typecheck du playground.
+(2) htsl-codemirror 0.2.0 + peer core ^0.2.0 (0.1.1 déjà publié et ^0.1.0 excluait la
+0.2.0) ; CHANGELOG.md. (3) diagnose : test sur tous les exemples du registre → KaTeX ne
+valide plus que les vraies formules (une fois, hors {$var}), parcours des {!define}/
+{!set}, mhchem dans la CLI, message de renommage {@page}. (4) htslLinter(parse,
+{diagnose}) : soulignement du nom d'objet + correction en un clic ; cache des verdicts
+KaTeX ; bannière à la bonne ligne. 466 tests. .docs/37. Reste : tests d'impression
+Playwright, découpage renderer/registry.

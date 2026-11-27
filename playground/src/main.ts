@@ -7,7 +7,7 @@ import { bracketMatching, codeFolding, foldGutter, foldKeymap } from "@codemirro
 import { autocompletion, completionKeymap, closeBrackets, startCompletion } from "@codemirror/autocomplete";
 import { lintGutter } from "@codemirror/lint";
 
-import { parse, render, registry, mathCss, HTSLError } from "@noah-medra/htsl-core";
+import { parse, render, registry, mathCss, HTSLError, diagnose } from "@noah-medra/htsl-core";
 import type { Node } from "@noah-medra/htsl-core";
 import katex from "katex";
 import "katex/contrib/mhchem"; // registers \ce{…} on the shared katex instance (chemistry)
@@ -111,6 +111,28 @@ const strictKatex = {
     katex.renderToString(tex, { ...options, throwOnError: true }),
 };
 
+// The linter validates every formula on each pass (underlining the invalid ones).
+// A long manual has thousands of them, so the verdict is memoised per LaTeX source:
+// only formulas edited since the last pass cost a KaTeX parse.
+const texVerdicts = new Map<string, string | null>();
+const validatingKatex = {
+  renderToString: (tex: string): string => {
+    let verdict = texVerdicts.get(tex);
+    if (verdict === undefined) {
+      try {
+        katex.renderToString(tex, { throwOnError: true, strict: "ignore" });
+        verdict = null;
+      } catch (e) {
+        verdict = (e as Error).message;
+      }
+      if (texVerdicts.size > 20000) texVerdicts.clear();
+      texVerdicts.set(tex, verdict);
+    }
+    if (verdict !== null) throw new Error(verdict);
+    return "";
+  },
+};
+
 function run(view: EditorView, force = false): void {
   const src = view.state.doc.toString();
   // Guard: never recompile unless the source text actually changed.
@@ -150,10 +172,15 @@ function run(view: EditorView, force = false): void {
         errors.push({ line: e.line, col: e.col, message: e.message.split("\n")[0] ?? e.message });
       } else {
         const raw = String((e as Error).message);
-        const message = /katex/i.test(raw)
+        const isKatex = /katex/i.test(raw);
+        const message = isKatex
           ? `Formule LaTeX invalide ou incomplète — ${raw.replace(/^KaTeX parse error:\s*/i, "").split("\n")[0]}`
           : raw;
-        errors.push({ line: 1, col: 1, message });
+        // KaTeX reports no source position: locate the faulty formula with diagnose().
+        const where = isKatex
+          ? diagnose(src, { katex: validatingKatex }).find((d) => d.message.startsWith("formule invalide"))
+          : undefined;
+        errors.push({ line: where?.line ?? 1, col: where?.col ?? 1, message });
       }
     }
   }
@@ -226,7 +253,7 @@ const extensions: Extension[] = [
   foldGutter(),
   keymap.of([...defaultKeymap, ...historyKeymap, ...completionKeymap, ...foldKeymap, indentWithTab]),
   htslLanguage(),
-  htslLinter(parse),
+  htslLinter(parse, { diagnose: (source) => diagnose(source, { katex: validatingKatex }) }),
   autocompletion({ override: [htslCompletion(registry)], activateOnTyping: true }),
   htslHoverDoc,
   EditorView.updateListener.of((u) => {
